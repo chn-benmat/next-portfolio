@@ -12,6 +12,7 @@ interface Project {
   description: string;
   tags: string[];
   image: string;
+  previewImages?: string[];
   github: string;
   demo: string;
 }
@@ -223,15 +224,30 @@ const ProjectCard = memo(function ProjectCard({
       />
 
       <div className="h-48 relative overflow-hidden block">
-        <Image
-          src={project.image}
-          alt={project.title}
-          fill
-          unoptimized
-          loading="eager"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover group-hover:scale-110 transition-transform duration-500"
-        />
+        {project.previewImages ? (
+          <div className="flex justify-center items-start gap-3 bg-linear-to-br from-violet-100 to-purple-300 h-full pt-4 overflow-hidden">
+            {project.previewImages.map((src, index) => (
+              <Image
+                key={src}
+                src={src}
+                alt={index === 1 ? project.title : ""}
+                width={216}
+                height={484}
+                className="w-1/4 max-w-28 h-auto rounded-xl shadow-lg first:mt-5 first:-rotate-6 last:mt-5 last:rotate-6"
+              />
+            ))}
+          </div>
+        ) : (
+          <Image
+            src={project.image}
+            alt={project.title}
+            fill
+            unoptimized
+            loading="eager"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover group-hover:scale-110 transition-transform duration-500"
+          />
+        )}
         <div className="absolute inset-0 bg-linear-to-t from-slate-950/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4 pointer-events-none">
           <span className="text-white text-sm font-medium flex items-center gap-1">
             {dict.portfolio.viewProject} <ExternalLink size={14} />
@@ -285,14 +301,16 @@ const ProjectCard = memo(function ProjectCard({
             )}{" "}
             {isInternal ? "Details" : "Live Demo"}
           </LinkComponent>
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400 transition-colors"
-          >
-            <Github size={16} /> Source
-          </a>
+          {project.github && (
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400 transition-colors"
+            >
+              <Github size={16} /> Source
+            </a>
+          )}
         </div>
       </div>
     </motion.div>

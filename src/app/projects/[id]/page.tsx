@@ -28,7 +28,7 @@ export default function ProjectDetail({
         title: string;
         overview: string;
         featureList: string[];
-        images?: string[];
+        images?: (string | { src: string; caption: string })[];
       }
     | undefined;
 
@@ -197,22 +197,32 @@ export default function ProjectDetail({
                     key={pageIndex}
                     className="w-screen sm:w-full shrink-0 snap-start flex justify-center sm:justify-start gap-4 sm:gap-6 px-4 sm:px-0"
                   >
-                    {pageImages.map((img: string, idx: number) => (
-                      <div
-                        key={idx}
-                        className="shrink-0 w-[80vw] sm:w-[calc(50%-1.5rem)] lg:w-[320px] max-w-full aspect-9/19 relative rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-100 dark:border-slate-800"
-                      >
-                        <Image
-                          src={img}
-                          alt={`${details.title} screenshot ${pageIndex * itemsPerPage + idx + 1}`}
-                          fill
-                          className="object-cover"
-                          unoptimized
-                          priority={pageIndex === 0 && idx === 0}
-                          sizes="(max-width: 768px) 80vw, (max-width: 1024px) 45vw, 320px"
-                        />
-                      </div>
-                    ))}
+                    {pageImages.map((img, idx) => {
+                      const number = pageIndex * itemsPerPage + idx + 1;
+                      const src = typeof img === "string" ? img : img.src;
+                      const caption = typeof img === "string" ? undefined : img.caption;
+                      return (
+                        <figure key={src} className="w-[80vw] sm:w-[calc(50%-1.5rem)] lg:w-[320px] min-w-0">
+                          {caption && (
+                            <figcaption className="mb-3 text-center text-sm font-medium text-slate-700 dark:text-slate-200">
+                              <span className="mr-2 text-sky-600 dark:text-sky-400">{number}.</span>
+                              {caption}
+                            </figcaption>
+                          )}
+                          <div className={`relative overflow-hidden rounded-2xl sm:rounded-3xl ${caption ? "aspect-[1080/2424]" : "aspect-9/19 border border-slate-100 dark:border-slate-800"}`}>
+                            <Image
+                              src={src}
+                              alt={caption ?? `${details.title} screenshot ${number}`}
+                              fill
+                              className={caption ? "object-contain" : "object-cover"}
+                              unoptimized
+                              priority={number === 1}
+                              sizes="(max-width: 768px) 80vw, (max-width: 1024px) 45vw, 320px"
+                            />
+                          </div>
+                        </figure>
+                      );
+                    })}
                   </div>
                 );
               })}
